@@ -6,18 +6,16 @@
 #include "day_one.h"
 #include "../utils/input_parser.h"
 
-int aoc::DayOne::Solve()
+int aoc::DayOne::Solve(int part)
 {
-        const auto ids_count = CountEachId();
+        const auto ids_count  = CountEachId();
+        const auto sorted_ids = GetSortedIds(ids_count, part == 1);
 
-        std::array<std::pair<int, int>, 3> most_common_ids = GetMostCommonIds(ids_count);
-
-        const auto result = most_common_ids[0].first * most_common_ids[1].first * most_common_ids[2].first;
-
+        const auto result = sorted_ids.at(0).first * sorted_ids.at(1).first * sorted_ids.at(2).first;
         return result;
 }
 
-std::unordered_map<int, int> aoc::DayOne::CountEachId() const
+std::unordered_map<int, int> aoc::DayOne::CountEachId()
 {
         std::unordered_map<int, int> ids_count{};
 
@@ -28,16 +26,13 @@ std::unordered_map<int, int> aoc::DayOne::CountEachId() const
         return ids_count;
 }
 
-std::array<std::pair<int, int>, 3> aoc::DayOne::GetMostCommonIds(std::unordered_map<int, int> ids_count)
+std::vector<std::pair<int, int>> aoc::DayOne::GetSortedIds(std::unordered_map<int, int> ids_count, bool desc)
 {
-        std::vector<std::pair<int, int>> entries(ids_count.begin(), ids_count.end());
-
-        const auto k = std::min<std::size_t>(3, entries.size());
-        std::partial_sort(entries.begin(), entries.begin() + k, entries.end(), [](const auto& a, const auto& b) {
-                        return a.second > b.second;
-                });
-
-        std::array<std::pair<int, int>, 3> top{};
-        std::copy_n(entries.begin(), k, top.begin());
-        return top;
+    std::vector<std::pair<int, int>> entries(ids_count.begin(), ids_count.end());
+    const auto k = std::min<std::size_t>(3, entries.size());
+    std::partial_sort(entries.begin(), entries.begin() + k, entries.end(), [&desc](const auto& a, const auto& b) {
+        return desc ? a.second > b.second 
+                    : a.second < b.second;
+        });
+    return entries;
 }

@@ -9,13 +9,13 @@ namespace aoc
 class DayOne
 {
 public:
-	int Solve();
+	static int Solve(int part);
 
 private:
     static constexpr std::string_view kInputPath = FILES_PATH "day_one/input.txt";
 
-	std::unordered_map<int, int> CountEachId() const;
-	std::array<std::pair<int, int>, 3> GetMostCommonIds(std::unordered_map<int, int> ids_count);
+	static std::unordered_map<int, int> CountEachId();
+	static std::vector<std::pair<int, int>> GetSortedIds(std::unordered_map<int, int> ids_count, bool desc = false);
 };
 
 } // namespace aoc
