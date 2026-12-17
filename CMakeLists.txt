@@ -4,8 +4,15 @@ project(AdventOfCode)
 
 add_executable(AdventOfCode)
 
-target_sources(AdventOfCode	PRIVATE	main.cpp)
+target_sources(AdventOfCode	
+	PRIVATE	
+		main.cpp
+		day_one/day_one.cpp
+	PRIVATE
+		FILE_SET HEADERS
+		FILES
+			day_one/day_one.h
+			utils/input_parser.h
+)
 
-target_link_libraries(AdventOfCode PRIVATE DayOne)
-
-add_subdirectory(day_one)
+target_compile_definitions(AdventOfCode PUBLIC FILES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/")
