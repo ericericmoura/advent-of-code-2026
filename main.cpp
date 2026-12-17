@@ -1,6 +1,7 @@
 #include <print>
 
 #include "day_one/day_one.h"
+#include "day_two/day_two.h"
 
 int main(int argc, char* argv[])
 {
@@ -13,8 +14,13 @@ int main(int argc, char* argv[])
 	const auto day  = std::stoi(argv[1]);
 	const auto part = std::stoi(argv[2]);
 
-	std::print("Advent of code 2026!\n");
-	std::print("Day {}, Part {}\n", day, part);
+	if (part < 1 || part > 2) {
+		std::println("ERROR: invalid part (must be 1 or 2).");
+		return 1;
+	}
+
+	std::println("advent of code 2026!");
+	std::println("solving day {}, part {}...", day, part);
 
 	auto result = 0;
 	switch (day)
@@ -22,8 +28,12 @@ int main(int argc, char* argv[])
 	case 1:		 
 		result = aoc::DayOne::Solve(part);
 		break;
-	default:
+	case 2:
+		result = aoc::DayTwo::Solve(part);
 		break;
+	default:
+		std::println("ERROR: invalid day.");
+		return 1;
 	}
-	std::print("Answer: {}\n", result);
+	std::print("answer: {}.\n", result);
 }
