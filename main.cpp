@@ -25,15 +25,22 @@ int main(int argc, char* argv[])
 	auto result = 0;
 	switch (day)
 	{
-	case 1:		 
-		result = aoc::DayOne::Solve(part);
-		break;
-	case 2:
-		result = aoc::DayTwo::Solve(part);
-		break;
-	default:
-		std::println("ERROR: invalid day.");
-		return 1;
+		case 1:
+		{
+			result = aoc::DayOne::Solve(part);
+			break;
+		}
+		case 2:
+		{
+			aoc::DayTwo day_two{};
+			result = day_two.Solve(part);
+			break;
+		}
+		default:
+		{
+			std::println("ERROR: invalid day.");
+			return 1;
+		}
 	}
 	std::print("answer: {}.\n", result);
 }
