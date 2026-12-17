@@ -16,3 +16,4 @@ target_sources(AdventOfCode
 )
 
 target_compile_definitions(AdventOfCode PUBLIC FILES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/")
+target_compile_features(AdventOfCode PRIVATE cxx_std_23)
