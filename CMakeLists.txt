@@ -8,11 +8,13 @@ target_sources(AdventOfCode
 	PRIVATE	
 		main.cpp
 		day_one/day_one.cpp
+		day_two/day_two.cpp
 	PRIVATE
 		FILE_SET HEADERS
 		FILES
-			day_one/day_one.h
 			utils/input_parser.h
+			day_one/day_one.h
+			day_two/day_two.h
 )
 
 target_compile_definitions(AdventOfCode PUBLIC FILES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/")
