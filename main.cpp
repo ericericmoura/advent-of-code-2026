@@ -1,13 +1,29 @@
-#include <iostream>
+#include <print>
 
 #include "day_one/day_one.h"
 
-int main() 
+int main(int argc, char* argv[])
 {
-	std::cout << "Advent of code 2026!" << "\n";
+	if (argc < 3) 
+	{
+		std::println("ERROR: you must provide the day and part number as args.");
+		return 1;
+	}
 
-	aoc::DayOne day_one{};
-	const auto result = day_one.Solve();
+	const auto day  = std::stoi(argv[1]);
+	const auto part = std::stoi(argv[2]);
 
-	std::cout << "Answer: " << result << "\n";
+	std::print("Advent of code 2026!\n");
+	std::print("Day {}, Part {}\n", day, part);
+
+	auto result = 0;
+	switch (day)
+	{
+	case 1:		 
+		result = aoc::DayOne::Solve(part);
+		break;
+	default:
+		break;
+	}
+	std::print("Answer: {}\n", result);
 }
