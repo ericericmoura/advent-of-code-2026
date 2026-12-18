@@ -17,7 +17,8 @@ target_sources(AdventOfCode
 			day_one/day_one.h
 			day_two/day_two.h
 			day_three/day_three.h
- )
+			types/vector_2d.h
+)
 
 target_compile_definitions(AdventOfCode PUBLIC FILES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/")
 target_compile_features(AdventOfCode PRIVATE cxx_std_23)

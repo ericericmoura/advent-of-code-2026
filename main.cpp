@@ -39,7 +39,8 @@ int main(int argc, char* argv[])
 		}
 		case 3:
 		{
-			result = aoc::DayThree::Solve(1);
+			aoc::DayThree day_three{};
+			result = day_three.Solve(part);
 			break;
 		}
 		default:

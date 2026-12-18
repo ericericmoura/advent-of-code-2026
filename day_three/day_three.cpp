@@ -2,36 +2,9 @@
 
 #include <print>
 #include <unordered_map>
-#include <functional>
 
+#include "../types/vector_2d.h"
 #include "../utils/input_parser.h"
-
-struct Vector2d 
-{
-	unsigned int x_ = 0;
-	unsigned int y_ = 0;
-
-	bool operator==(const Vector2d& other) const {
-		return x_ == other.x_ && y_ == other.y_;
-	}
-
-	void operator()(unsigned x, unsigned y) {
-		x_ = x;
-		y_ = y;
-	}
-};
-
-namespace std {
-	template <>
-	struct hash<Vector2d> {
-		size_t operator()(const Vector2d& v) const noexcept {
-			// Pack both 32-bit values into one 64-bit value
-			return hash<unsigned long long>()(
-				(static_cast<unsigned long long>(v.x_) << 32) | v.y_
-				);
-		}
-	};
-}
 
 int aoc::DayThree::Solve(int part)
 {
@@ -40,53 +13,52 @@ int aoc::DayThree::Solve(int part)
 		return 0;
 	}
 
-	Vector2d top_left    {};
-	Vector2d top_right   {};
-	Vector2d bottom_left {};
-	Vector2d bottom_right{};
-	
-	unsigned int x = 0, y = 0;
-	std::unordered_map<Vector2d, char> map{};
-	InputParser::ForEachLine(FILES_PATH "/day_three/input.txt", [&map, &x, &y](const std::string& line) {
-		x = 0;
-		for (auto tree : line) {
-			map.emplace(Vector2d(x, y), tree);
-			x++;
-		}
-		y++;
-	});
+	CacheInputCoordinates();
 
 	auto result = 0;
-	for (int row = 0; row < y; row++)
+	Vector2d top_left{};	
+	for (int row = 0; row < size_.y_; row++)
 	{
-		for (int col = 0; col < x; col++) 
+		for (int col = 0; col < size_.x_; col++) 
 		{
 			top_left(col, row);
-			if (map.at(top_left) != '#') {
+			if (coordinates_map_.at(top_left) != '#')
+			{
 				continue;
 			}
-			for (int col_search_index = col+1; col_search_index < x; col_search_index++) {
-				top_right(col_search_index, row);
-				if (map.at(top_right) != '#') {
+			for (int col_search_index = col+1; col_search_index < size_.x_; col_search_index++) 
+			{
+				Vector2d top_right = { col_search_index, row };
+				if (coordinates_map_.at(top_right) != '#')
+				{
 					continue;
 				}
 				const auto distance = top_right.x_ - top_left.x_;
-				
-				if (row + distance >= y) {
+				if (row + distance >= size_.y_) 
+				{
 					continue;
 				}
-
-				bottom_left     = top_left;
-				bottom_left.y_ += distance;
-
-				bottom_right     = top_right;
-				bottom_right.y_ += distance;
-
-				if (map.at(bottom_left) == '#' && map.at(bottom_right) == '#') {
+				Vector2d bottom_left  = { top_left .x_, top_left .y_ + distance };
+				Vector2d bottom_right = { top_right.x_, top_right.y_ + distance };
+				if (coordinates_map_.at(bottom_left) == '#' && coordinates_map_.at(bottom_right) == '#')
+				{
 					result++;
 				}
 			}
 		}
 	}
 	return result;
+}
+
+void aoc::DayThree::CacheInputCoordinates()
+{	
+	std::unordered_map<Vector2d, char> map{};
+	InputParser::ForEachLine(FILES_PATH "/day_three/input.txt", [this](const std::string& line) {
+		size_.x_ = 0;
+		for (auto tree : line) {
+			coordinates_map_.emplace(Vector2d(size_.x_, size_.y_), tree);
+			size_.x_++;
+		}
+		size_.y_++;
+	});
 }
