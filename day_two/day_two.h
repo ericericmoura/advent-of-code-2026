@@ -28,6 +28,9 @@ private:
 	std::unordered_map<char, int> waypoint_instructions_{};
 
 	int GetDistance(char from, char to);
-	int CacheWaypointInstructions();
+	void CacheWaypointInstructions();
+
+	int SolveFirstPart ();
+	int SolveSecondPart();
 };
 } // namespace aoc

@@ -8,20 +8,12 @@
 
 int aoc::DayTwo::Solve(int part)
 {
-	if (part == 2) 
+	if (part == 1) 
 	{
-		return CacheWaypointInstructions();
+		return SolveFirstPart();
 	}	
-	auto total_distance	  = 0;
-	auto current_waypoint = 'r';
-
-	InputParser::ForEachLine(FILES_PATH "day_two/input.txt", [this, &total_distance, &current_waypoint](const auto& line) {
-		for (const auto& target_waypoint : line) {
-			total_distance  += GetDistance(current_waypoint, target_waypoint);
-			current_waypoint = target_waypoint;
-		}
-	});
-	return total_distance;
+	CacheWaypointInstructions();
+	return SolveSecondPart();
 }
 
 int aoc::DayTwo::GetDistance(char from, char to)
@@ -39,7 +31,7 @@ int aoc::DayTwo::GetDistance(char from, char to)
 	return distance == 0 ? 6 : distance;
 }
 
-int aoc::DayTwo::CacheWaypointInstructions()
+void aoc::DayTwo::CacheWaypointInstructions()
 {
 	InputParser::ForEachLine(FILES_PATH "day_two/input.txt", [this](const auto& line) {
 		for (const auto& target_waypoint : line) 
@@ -47,28 +39,43 @@ int aoc::DayTwo::CacheWaypointInstructions()
 			++waypoint_instructions_[target_waypoint];
 		}
 	});
+}
 
-	auto total_distance = 0;
+int aoc::DayTwo::SolveFirstPart()
+{
+	auto total_distance   = 0;
+	auto current_waypoint = 'r';
+	InputParser::ForEachLine(FILES_PATH "day_two/input.txt", [this, &total_distance, &current_waypoint](const auto& line) {
+		for (const auto& target_waypoint : line) {
+			total_distance  += GetDistance(current_waypoint, target_waypoint);
+			current_waypoint = target_waypoint;
+		}
+	});
+	return total_distance;
+}
 
+int aoc::DayTwo::SolveSecondPart()
+{
+	auto total_distance   = 0;
 	auto current_waypoint = 'r';
 	auto target_waypoint  = current_waypoint;
 
-	auto empty_count = 0;
-	while (empty_count < 6) 
+	auto empty_count    = 0;
+	while (empty_count < 6)
 	{
+		const auto target_index = color_to_index_.at(target_waypoint);
 		if (!waypoint_instructions_.contains(target_waypoint) || waypoint_instructions_.at(target_waypoint) <= 0)
 		{
-			auto new_index = color_to_index_.at(target_waypoint) - 1;
+			auto new_index = target_index - 1;
 			if (new_index < 0) new_index += 6;
 
 			target_waypoint = index_to_color_[static_cast<size_t>(new_index) % 6];
 			empty_count++;
 			continue;
 		}
-		total_distance  += GetDistance(current_waypoint, target_waypoint);
-		current_waypoint = index_to_color_[color_to_index_.at(target_waypoint)];
+		total_distance += GetDistance(current_waypoint, target_waypoint);
+		current_waypoint = index_to_color_[target_index];
 		--waypoint_instructions_[target_waypoint];
 	}
-
 	return total_distance;
 }
