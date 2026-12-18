@@ -2,6 +2,7 @@
 
 #include <unordered_map>
 #include <string_view>
+#include <array>
 
 namespace aoc
 {
@@ -11,7 +12,11 @@ public:
 	int Solve(int part);
 
 private:
-	const std::unordered_map<char, int> waypoint_index = {
+	static constexpr std::string_view kInputPath = FILES_PATH "day_two/input.txt";
+
+	const std::array<char, 6> index_to_color_ = { 'r','o','y','g','b','v' };
+
+	const std::unordered_map<char, int> color_to_index_ = {
 		{ 'r', 0 },
 		{ 'o', 1 },
 		{ 'y', 2 },
@@ -20,6 +25,9 @@ private:
 		{ 'v', 5 },
 	};
 
+	std::unordered_map<char, int> waypoint_instructions_{};
+
 	int GetDistance(char from, char to);
+	int CacheWaypointInstructions();
 };
 } // namespace aoc
