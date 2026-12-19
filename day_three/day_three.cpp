@@ -9,50 +9,8 @@
 int aoc::DayThree::Solve(int part)
 {
 	CacheInputCoordinates();
-
-	auto result = 0;
-	auto max_vertex_distance = static_cast<int>(std::ceil(size_.x_ / 2));
-		
-	Vector2d top_left{};
-	for (int row = 0; row < size_.y_; row++)
-	{
-		for (int col = 0; col < size_.x_; col++)
-		{
-			top_left(col, row);
-			if (coordinates_map_.at(top_left) != '#')
-			{
-				continue;
-			}
-			for (int row_search_index = row; row_search_index < size_.y_; row_search_index++)
-			{
-				for (int col_search_index = col+1; col_search_index < size_.x_; col_search_index++)
-				{
-					Vector2d top_right = { col_search_index, row_search_index };
-					if (coordinates_map_.at(top_right) != '#')
-					{
-						continue;
-					}
-					const Vector2d distance = top_right - top_left;
-
-					const auto is_bottom_left_out_of_bounds = row + distance.x_ >= size_.y_ 
-							        					   || row_search_index + distance.x_ >= size_.y_;
-					const auto is_bottom_right_out_of_bounds = col - static_cast<int>(distance.y_) < 0 
-													       ||  col_search_index - static_cast<int>(distance.y_) < 0;
-					if (is_bottom_left_out_of_bounds && is_bottom_right_out_of_bounds)
-					{
-						continue;
-					}						
-					Vector2d bottom_left  = { top_left .x_ - distance.y_, top_left .y_ + distance.x_ };
-					Vector2d bottom_right = { top_right.x_ - distance.y_, top_right.y_ + distance.x_ };
-					if (coordinates_map_.at(bottom_left) == '#' && coordinates_map_.at(bottom_right) == '#')
-					{
-						result++;
-					}
-				}
-			}
-		}
-	}
-	return result;	
+	
+	return CountSquares(part == 2);
 }
 
 void aoc::DayThree::CacheInputCoordinates()
@@ -66,4 +24,57 @@ void aoc::DayThree::CacheInputCoordinates()
 		}
 		size_.y_++;
 	});
+}
+
+int aoc::DayThree::CountSquares(bool accept_rotated) const
+{
+	auto result = 0;
+	IterateOverMatrix(0, 0, [this, &result, &accept_rotated](unsigned int col, unsigned int row) {
+		Vector2d top_left{ col, row };
+		if (!IsHash(top_left))
+		{
+			return;
+		}
+		for (unsigned int row_search_index = row; row_search_index < size_.y_; row_search_index++)
+		{
+			for (unsigned int col_search_index = col + 1; col_search_index < size_.x_; col_search_index++)
+			{
+				Vector2d top_right = { col_search_index, row_search_index };
+				if (!IsHash(top_right))
+				{
+					continue;
+				}
+				const Vector2d distance = top_right - top_left;
+
+				Vector2d bottom_left  = { accept_rotated ? (top_left .x_ - distance.y_) : top_left .x_, top_left .y_ + distance.x_ };
+				Vector2d bottom_right = { accept_rotated ? (top_right.x_ - distance.y_) : top_right.x_, top_right.y_ + distance.x_ };
+				if (IsHash(bottom_left) && IsHash(bottom_right))
+				{
+					result++;
+				}
+			}
+			if (!accept_rotated) break;
+		}
+		});
+	return result;
+}
+
+bool aoc::DayThree::IsHash(const Vector2d& pos) const
+{
+	const bool in_bounds = pos.y_ >= 0
+						&& pos.x_ >= 0
+						&& pos.y_ < size_.y_
+						&& pos.x_ < size_.x_;
+	return in_bounds && coordinates_map_.at(pos) == '#';
+}
+
+void aoc::DayThree::IterateOverMatrix(unsigned int start_col, unsigned int start_row, std::function<void(int, int)> execute) const
+{
+	for (unsigned int row = start_row; row < size_.y_; row++)
+	{
+		for (unsigned int col = start_col; col < size_.x_; col++)
+		{
+			execute(col, row);
+		}
+	}
 }
