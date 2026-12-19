@@ -11,6 +11,11 @@ struct Vector2d
 		return x_ == other.x_ && y_ == other.y_;
 	}
 
+	Vector2d operator-(const Vector2d& right) 
+	{
+		return { x_ - right.x_, y_ - right.y_ };
+	}
+
 	void operator()(unsigned x, unsigned y) {
 		x_ = x;
 		y_ = y;
