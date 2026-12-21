@@ -10,6 +10,7 @@ target_sources(AdventOfCode
 		day_one/day_one.cpp
 		day_two/day_two.cpp
 		day_three/day_three.cpp
+		day_four/day_four.cpp
 	PRIVATE
 		FILE_SET HEADERS
 		FILES
@@ -17,6 +18,7 @@ target_sources(AdventOfCode
 			day_one/day_one.h
 			day_two/day_two.h
 			day_three/day_three.h
+		    day_four/day_four.h
 			types/vector_2d.h
 )
 

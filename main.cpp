@@ -3,6 +3,7 @@
 #include "day_one/day_one.h"
 #include "day_two/day_two.h"
 #include "day_three/day_three.h"
+#include "day_four/day_four.h"
 
 int main(int argc, char* argv[])
 {
@@ -41,6 +42,12 @@ int main(int argc, char* argv[])
 		{
 			aoc::DayThree day_three{};
 			result = day_three.Solve(part);
+			break;
+		}
+		case 4:
+		{
+			aoc::DayFour day_four{};
+			result = day_four.Solve(part);
 			break;
 		}
 		default:
