@@ -7,14 +7,21 @@
 int aoc::DayFour::Solve(int part)
 {	
 	std::string sequence = "";
+	std::string filled_sequence = "";
+
 	auto illegible_color_count = 0;
-	InputParser::ForEachLine(FILES_PATH "day_four/input.txt", [&illegible_color_count, &sequence](const std::string& line) {
+	InputParser::ForEachLine(FILES_PATH "day_four/input.txt", [&filled_sequence, &illegible_color_count, &sequence](const std::string& line) {
 		for (const char letter : line) 
 		{
-			sequence += letter;
+			sequence += letter;			
 			if (letter == '?') 
 			{
+				filled_sequence += 'o';
 				illegible_color_count++;
+			}
+			else
+			{
+				filled_sequence += letter;
 			}
 		}
 	});
@@ -51,7 +58,24 @@ int aoc::DayFour::Solve(int part)
 		}
 		instruction += sequence.at(next_color_index);
 	}
-	std::println("shortest instruction: {}", instruction);
 
+	if (!CheckInstruction(instruction, sequence))
+	{
+		std::println("shortest instruction: {}", filled_sequence);
+		return 0;
+	}
+	std::println("shortest instruction: {}", instruction);
 	return 0;
+}
+
+bool aoc::DayFour::CheckInstruction(std::string instruction, std::string colors) const
+{
+	for (size_t i = 0; i < colors.length(); i += instruction.length())
+	{
+		if (instruction != colors.substr(i, instruction.length())) 
+		{
+			return false;
+		}
+	}
+	return true;
 }
