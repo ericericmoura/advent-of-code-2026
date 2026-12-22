@@ -6,75 +6,53 @@
 
 int aoc::DayFour::Solve(int part)
 {	
-	std::string sequence = "";
-	std::string filled_sequence = "";
+	auto result = 0;
 
-	auto illegible_color_count = 0;
-	InputParser::ForEachLine(FILES_PATH "day_four/input.txt", [&filled_sequence, &illegible_color_count, &sequence](const std::string& line) {
-		for (const char letter : line) 
+	const std::string input_filename = part == 1 ? "day_four/input.txt" : "day_four/input_part_two.txt";
+	InputParser::ForEachLine(FILES_PATH + input_filename, [this, &result](const std::string& line) {
+		auto illegible_color_count = 0;
+		std::string sequence = "";
+		for (const char letter : line)
 		{
-			sequence += letter;			
-			if (letter == '?') 
+			sequence += letter;
+			if (letter == '?')
 			{
-				filled_sequence += 'o';
 				illegible_color_count++;
 			}
-			else
-			{
-				filled_sequence += letter;
-			}
 		}
-	});
-
-	if (sequence.length() - illegible_color_count <= 1) {
-		return 1;
-	};
-
-	auto instruction_length = std::ceil(static_cast<double>(sequence.length()) / 2);	
-
-	const auto half_length = sequence.length() / 2;
-	const auto first_half  = sequence.substr(0, instruction_length);
-	const auto second_half = sequence.substr(instruction_length, sequence.length());
-	if (first_half.length() == second_half.length() && 
-		first_half.back() != second_half.back()	&&
-		first_half.back() != '?' && second_half.back() != '?'
-		) 
-	{
-		instruction_length++;
-	}
-	std::string instruction = "";
-	for (size_t i = 0; i < instruction_length; ++i) {		
-		const auto color = sequence.at(i);
-		if (color != '?') {
-			instruction += color;
-			continue;
-		} 
-		const auto next_color_index = i + instruction_length;
-		if (next_color_index >= sequence.length() ||
-			sequence.at(next_color_index) == '?') 
+		if (sequence.length() - illegible_color_count <= 1)
 		{
-			instruction += 'o';
-			continue;
+			result += 1;
+			return;
 		}
-		instruction += sequence.at(next_color_index);
-	}
-
-	if (!CheckInstruction(instruction, sequence))
-	{
-		std::println("shortest instruction: {}", filled_sequence);
-		return 0;
-	}
-	std::println("shortest instruction: {}", instruction);
-	return 0;
+		auto current_instruction_length = 1;
+		while (!IsInstructionValid(current_instruction_length, sequence))
+		{
+			current_instruction_length++;
+		}
+		result += current_instruction_length;
+	});
+	return result;
 }
 
-bool aoc::DayFour::CheckInstruction(std::string instruction, std::string colors) const
+bool aoc::DayFour::IsInstructionValid(size_t instruction_length, std::string sequence) const
 {
-	for (size_t i = 0; i < colors.length(); i += instruction.length())
+	auto instruction = sequence.substr(0, instruction_length);
+	for (auto i = instruction_length; i < sequence.length(); i += instruction_length)
 	{
-		if (instruction != colors.substr(i, instruction.length())) 
+		const auto sub_sequence = sequence.substr(i, instruction_length);		
+		for (auto j = 0; j < sub_sequence.length(); ++j)
 		{
-			return false;
+			if (sub_sequence.at(j) != '?'
+				&& instruction.at(j) != '?'
+				&& instruction.at(j) != sub_sequence.at(j))
+			{
+				return false;
+			}
+			if (instruction.at(j) == '?' && sub_sequence.at(j) != '?')
+			{
+				instruction[j] = sub_sequence.at(j);
+			}
 		}
 	}
 	return true;

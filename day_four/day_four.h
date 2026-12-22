@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <array>
 
 namespace aoc
 {
@@ -11,7 +12,7 @@ public:
 	int Solve(int part);
 
 private:
-	bool CheckInstruction(std::string instruction, std::string colors) const;
+	bool IsInstructionValid(size_t instruction_length, std::string sequence) const;
 };
 
 } // namespace aoc
